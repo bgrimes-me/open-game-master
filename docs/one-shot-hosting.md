@@ -20,9 +20,11 @@ each step.
   Whichever you pick needs a context window of at least 64K tokens.
 - **A way onto the internet** (step 3). Tailscale Funnel is free and needs no
   domain.
-- **Voice**: use Discord or any call your group already uses. The server's
-  own voice chat needs HTTPS plus an open UDP port, which a tunnel does not
-  carry ([configuration.md](configuration.md#live-voice-chat)).
+- **Voice** (optional): the server's own voice chat works through a tunnel
+  in its **peer-to-peer** mode (step 2). Keep Discord or another call as a
+  backup: a server built from source gets no relay for voice, so a player
+  behind a strict network may not connect
+  ([configuration.md](configuration.md#live-voice-chat)).
 
 ## 1. Install and build
 
@@ -55,7 +57,10 @@ guided setup then asks, one step at a time:
    press **Test backend** (or **Test the table** for an agent). Continue only
    once it says the model can run the storyteller loop.
 2. **Pictures** and **Voice**: "No pictures for now" and "Text only" are fine
-   for a first session.
+   for a first session. For voice chat between players, set **Admin > Server
+   settings > Voice chat** to peer-to-peer, which needs no open port and
+   suits a small table. The other mode needs an open UDP port, which a
+   tunnel cannot carry.
 3. **Players.** Paste the internet address from step 3 into **Over the
    internet** (you can also add it later), and keep
    **With an invite code**.
@@ -73,7 +78,8 @@ so the table would not update live through one.
   `https://<computer-name>.<tailnet-name>.ts.net`. Players do not need
   Tailscale.
 - **A named Cloudflare Tunnel**, if you have a domain on Cloudflare: point a
-  hostname at `http://localhost:3005`.
+  hostname at `http://localhost:3005`. This is the kind of tunnel the
+  desktop apps open when they share a world.
 
 Put that `https://` address in the guided setup's **Players** step, or in
 **Admin > Server settings > Public URL**. Invite links are built from it;
