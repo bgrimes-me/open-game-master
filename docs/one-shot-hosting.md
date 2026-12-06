@@ -18,13 +18,13 @@ each step.
     on keeping Claude Code's account email out of its turns.
 
   Whichever you pick needs a context window of at least 64K tokens.
-- **A way onto the internet** (step 3). Tailscale Funnel is free and needs no
-  domain.
+- **A way onto the internet** (step 3): a named Cloudflare Tunnel on a domain
+  you have on Cloudflare, or Tailscale Funnel without one. Both are free.
 - **Voice** (optional): the server's own voice chat works through a tunnel
   in its **peer-to-peer** mode (step 2). Keep Discord or another call as a
   backup: a server built from source gets no relay for voice, so a player
   behind a strict network may not connect
-  ([configuration.md](configuration.md#live-voice-chat)).
+  ([below](#voice-relay-if-peer-to-peer-voice-is-not-enough)).
 
 ## 1. Install and build
 
@@ -73,13 +73,23 @@ carries them. **Cloudflare's quick tunnels (`cloudflared tunnel --url`,
 ([Cloudflare's docs](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)),
 so the table would not update live through one.
 
+- **A named Cloudflare Tunnel** (free, for a domain already on Cloudflare).
+  This is the kind of tunnel the desktop apps open when they share a world.
+  Install `cloudflared`, then, with your own subdomain in place of
+  `game.example.com`:
+
+  ```bash
+  cloudflared tunnel login                              # pick the domain in the browser
+  cloudflared tunnel create ogm                         # once
+  cloudflared tunnel route dns ogm game.example.com     # once: the DNS record
+  cloudflared tunnel run --url http://localhost:3005 ogm  # each session
+  ```
+
+  Your address is `https://game.example.com`.
 - **Tailscale Funnel** (free, no domain): install Tailscale, sign in, then run
   `tailscale funnel 3005` and keep it running. Your address is
   `https://<computer-name>.<tailnet-name>.ts.net`. Players do not need
   Tailscale.
-- **A named Cloudflare Tunnel**, if you have a domain on Cloudflare: point a
-  hostname at `http://localhost:3005`. This is the kind of tunnel the
-  desktop apps open when they share a world.
 
 Put that `https://` address in the guided setup's **Players** step, or in
 **Admin > Server settings > Public URL**. Invite links are built from it;
@@ -114,3 +124,21 @@ press Enter; the GM answers once everyone has acted or passed.
   Events (step 3), then reload.
 - **A local model warns about a 16K window:** set `OPENAI_COMPAT_CONTEXT` to
   the window the model server really runs.
+
+## Voice relay, if peer-to-peer voice is not enough
+
+Peer-to-peer voice finds a path between players with public STUN servers
+only. That connects most home networks; a player on mobile data or a strict
+work or school network may get a call that never connects, which a TURN
+relay fixes. The project's own builds get one from its broker; a server
+built from source does not. Two ways to add one later:
+
+- **No code change:** deploy [workers/tunnel-broker](../workers/tunnel-broker)
+  on your own Cloudflare account with a Cloudflare Realtime TURN key
+  (`TURN_KEY_ID`, `TURN_API_TOKEN`; the settings are described in its
+  `wrangler.toml`), and start the server with `ODM_ICE_BROKER_URL` set to
+  it. The server asks `<broker>/turn` for relay credentials
+  (`src/lib/voice/mesh.ts`).
+- **Your own TURN server** (such as coturn): needs a small change to
+  `meshIceServers()` in `src/lib/voice/mesh.ts` so it can read the relay's
+  address and credentials from the environment instead of a broker.
