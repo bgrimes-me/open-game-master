@@ -235,6 +235,7 @@ The documents below are the server's own reference.
   - [Install and first run](docs/install.md): requirements, the guided setup, setup by hand, the first admin account, the content pack, tests
   - [Run with Docker](docs/docker.md): the image, reaching AI services on the host, volumes and maintenance, publishing
   - [Backups and moving to another server](docs/backup-restore.md)
+  - [Host a one-shot for friends over the internet](docs/one-shot-hosting.md): this fork's checklist for one evening with an AI GM
   - [Releases and update channels](docs/releases.md): stable, the nightly betas, and how a beta is promoted
 - **The storyteller**
   - [Text backends](docs/text-backends.md): the recommended GM model and its settings, the hardware each model needs (16 GB and gpt-oss-20b at the least, the BC-250), Ollama, choosing a model (the models.dev catalog, no model named in code), OpenAI and other APIs, long-story memory
